@@ -1,4 +1,6 @@
-The Cards auto-update based on changes in a JSON file.  The JSON file looks like this:
+The Cards auto-update based on two JSON objects.  The JSON objects look like this:
+
+**First JSON Object - Initialized on Page Load**
 
 * Nepal Statistics
  * Mappers
@@ -6,6 +8,15 @@ The Cards auto-update based on changes in a JSON file.  The JSON file looks like
  * Roads
  * Schools
  * Hospitals
+
+We need to generate this first JSON object once a day on the server side, and provide it to the client.  We can use Django to build the JSON object like this:
+
+````Python
+
+
+````
+
+**Second JSON Object - Initialized on Selection Change**
 
 * Selection Statistics
  * Buildings_start
@@ -52,5 +63,11 @@ The Cards auto-update based on changes in a JSON file.  The JSON file looks like
     * Ways
     * Most Frequently edited POI
 
-We need to generate this JSON object given an arbitrary time range (`YYYY-MM-DDTHH:MM:SS+%ZZ`), bounding box (`min_lon, min_lat, max_lon, max_lat`), and (optionally) search query (`search=user:username`).
+We need to generate this second JSON object given an arbitrary time range (`YYYY-MM-DDTHH:MM:SS+%ZZ`), bounding box (`min_lon, min_lat, max_lon, max_lat`), and (optionally) search query (`search=user:username`).  We can create this with Django:
+
+````Python
+
+
+````
+
 	
