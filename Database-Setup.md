@@ -36,7 +36,7 @@ A few tips:
 
 At this point I presume you've gotten the dependencies on your computer and figured out how to initialize a Django project with an app in it.  The next step is to modify your basic, empty Django project to look like my awesome, sort-of-developed one.  Here are the steps involved in accomplishing that.
 
-##Settings.py
+##settings.py
 
 Modify your `settings.py` as follows:
 
@@ -57,7 +57,7 @@ INSTALLED_APPS = [
 ````
 2. Set the `ENGINE` in `DATABASES` to 'django.contrib.gis.db.backends.postgis'
 
-##Models.py
+##models.py
 
 You need a spatially enabled model to hold stuff.  To start with, you need to import some stuff.
 ````PYTHON
@@ -91,4 +91,233 @@ class Feature(models.Model):
         # feature_id is only unique to a given feature_type and will likely have multiple versions
 	class Meta:
 		unique_together = (('feature_id', 'version', 'feature_type'),)
+````
+
+##BaseCommand
+
+The next step is to install a [BaseCommand](https://docs.djangoproject.com/en/1.10/howto/custom-management-commands/) to populate our database with data.  Our BaseCommand is going to need some dependencies.  Install the following:
+
+1. [LibOsmium](https://github.com/osmcode/libosmium) - Fast and flexible C++ library for working with OpenStreetMap data.  This thing has a **huge** amount of dependencies/prerequisites, and they are listed and documented in the GitHub page (which I linked to a sentence and a half ago).  And those dependencies have dependencies.  Which have their own dependencies.  Good luck.  
+3. [PyOsmium](https://github.com/osmcode/pyosmium) - Python bindings for libosmium.  This thing also has its own dependencies.  See the GitHub, linked to 1.73 sentences ago, for more information.
+
+Next, we're going to need to make some folders with some empty files in them.  Navigate in your terminal to your Django project folder, then to your app in that folder.  My app is called "import", but you can name yours whatever you want.  Now do the following.
+````BASH
+mkdir management
+cd management
+touch __init__.py
+mkdir commands
+cd commands
+touch __init__.py
+touch import.py
+````
+Next, open import.py.  This is going to be our BaseCommand.
+
+###import.py
+
+We need some imports.
+````PYTHON
+import sys # makes everything work
+import copy # lets us copy, clone, save, access, etc. models
+import pytz # we use this to wrangle with timestamps
+import osmium # we use this to wrangle with OSM files
+
+from datetime import datetime # we use this to make date objects for timestamp comparison
+from django.core.management.base import BaseCommand # we use this to enable the BaseCommand for command-line use
+from django_hstore import hstore # we use this to store and access key-value pairs
+from django.contrib.postgres.operations import HStoreExtension # we need to enable the extension if it's not there
+from django_hstore.hstore import DictionaryField # this helps with associative array stuff
+from django.contrib.gis.geos import Point # we use this for longitude ,latitude pairs
+from django.db import migrations # we use this to modify our database
+from osmhistorynepal.models import Member, Feature # these are our models
+````
+We need a function that can tell if a point is inside a poly, so that we can decide if the point we are parsing is inside the country we are interested in mapping (in my case Nepal).
+````
+poly = []
+plyln = 0
+# we begin by making out poly
+def init_poly(polypath):
+	global plyln
+	lns = open(polypath, "r")
+	for line in lns:
+		try:
+			vals = list(map(float, line.split()))
+			if len(vals) == 2:
+				poly.append((copy.deepcopy(vals[0]), copy.deepcopy(vals[1])))
+				plyln += 1
+		except ValueError:
+			continue
+	print("plyln:", plyln)
+
+# we need to check if a place is in a poly
+def point_inside_poly(x, y):
+	inside = False
+	p1x, p1y = poly[0]
+	for i in range(plyln + 1):
+		p2x, p2y = poly[i % plyln]
+		if y > min(p1y, p2y) and y <= max(p1y, p2y) and x <= max(p1x, p2x):
+			if p1y != p2y:
+				xinters = (y - p1y) * (p2x - p1x) / (p2y - p1y) + p1x
+			if p1x == p2x or x < xinters:
+				inside = not inside
+		p1x, p1y = p2x, p2y
+	return inside
+````
+We need a global date stamp variable so we can see if stuff is newer than whenever we last updated the database.
+````PYTHON
+startdate = None
+````
+We need a class that can use PyOsmium to parse OSM features into a database.
+````PYTHON
+# parse the nodes, relations, and ways
+class CounterHandler(osmium.SimpleHandler):
+	def __init__(self):
+		osmium.SimpleHandler.__init__(self)
+		self.num_n = 0
+		self.num_r = 0
+		self.num_w = 0
+		self.num_nr = 0
+		self.num_rr = 0
+		self.num_wr = 0
+	def node(self, n):
+		self.num_n += 1
+		if self.num_n % 1000000 == 0:
+			print("nodes completed:", self.num_n)
+		go = False
+		try:
+			go = point_inside_poly(n.location.lon, n.location.lat)
+		except osmium.InvalidLocationError:
+			pass
+		ts = pytz.utc.localize(n.timestamp)
+		if ts > startdate and go:
+			self.num_nr += 1
+			if self.num_nr % 1000 == 0:
+				print("nodes added to database:", self.num_nr)
+			t = ''
+			if n.tags:
+				t = {}
+				for tag in n.tags:
+					t[tag.k] = tag.v
+			m = []
+			nf, created = Feature.geoobjects.update_or_create(
+				feature_id = n.id,
+				version = n.version,
+				changeset = n.changeset,
+				uid = n.uid,
+				user = n.user,
+				timestamp = ts,
+				feature_type = "node"
+			)
+			nf.tags = t
+			try:
+				nf.point = Point(n.location.lon, n.location.lat)
+			except osmium.InvalidLocationError:
+				nf.point = (0, 0)
+			nf.save()
+			nf.members = m
+			nf.save()
+	def relation(self, r):
+		self.num_r += 1
+		if self.num_r % 1000000 == 0:
+			print("relations completed:", self.num_r)
+		go = False
+		try:
+			for member in r.members:
+				if member.type == "node":
+					if point_inside_poly(member.location.lon, member.location.lat):
+						go = True
+						break
+		except osmium.InvalidLocationError:
+			pass
+		ts = pytz.utc.localize(r.timestamp)
+		if ts > startdate and go:
+			self.num_rr += 1
+			if self.num_rr % 1000 == 0:
+				print("relations added to database:", self.num_rr)
+			t = ''
+			if r.tags:
+				t = {}
+				for tag in r.tags:
+					t[tag.k] = tag.v
+			m = []
+			rf, created = Feature.geoobjects.update_or_create(
+				feature_id = r.id,
+				version = r.version,
+				changeset = r.changeset,
+				uid = r.uid,
+				user = r.user,
+				timestamp = ts,
+				feature_type = "relation"
+			)
+			rf.tags = t
+			if r.members:
+				for member in r.members:
+					g = Member(ref = member.ref, reftyle = member.type, refrole = member.role)
+					g.save()
+					rf.save()
+					rf.members.add(g)
+			rf.save()
+	def way(self, w):
+		self.num_w += 1
+		if self.num_w % 1000000 == 0:
+			print("ways completed:", self.num_w)
+		go = False
+		try:
+			for node in w.nodes:
+				if point_inside_poly(node.location.lon, node.location.lat):
+					go = True
+					break
+		except osmium.InvalidLocationError:
+			pass
+		ts = pytz.utc.localize(w.timestamp)
+		if ts > startdate and go:
+			self.num_wr += 1
+			if self.num_wr % 1000 == 0:
+				print("ways added to database:", self.num_wr)
+			t = ''
+			if w.tags:
+				t = {}
+				for tag in w.tags:
+					t[tag.k] = tag.v
+			wf, created = Feature.geoobjects.update_or_create(
+				feature_id = w.id,
+				version = w.version,
+				changeset = w.changeset,
+				uid = w.uid,
+				user = w.user,
+				timestamp = ts,
+				feature_type = "way"
+			)
+			wf.tags = t
+			if w.nodes:
+				for node in w.nodes:
+					loc = ""
+					try:
+						loc = str(node.location.lon) + "," + str(node.location.lat)
+					except osmium.InvalidLocationError:
+						loc = "0,0"
+					g = Member(ref = node.ref, \
+						reftype = "node", \
+						refrole = loc)
+					g.save()
+					wf.save()
+					wf.members.add(g)
+			wf.save()
+````
+And lastly, we need to enable and define the BaseCommand.
+````PYTHON
+class Command(BaseCommand):
+	def add_arguments(self, parser):
+		parser.add_argument('filepath')
+		parser.add_argument('startdate')
+		parser.add_argument('polyfile')
+	def handle(self, *arge, **options):
+		global startdate
+		filename = options['filepath']
+		polypath = options['polyfile']
+		startdateunaware = datetime.strptime(options['startdate'], '%Y-%m-%d-%H:%M:%S')
+		startdate = startdateunaware.replace(tzinfo=pytz.UTC)
+		init_poly(polypath)
+		n = CounterHandler()
+		n.apply_file(filename)
+		print("Done!")
 ````
