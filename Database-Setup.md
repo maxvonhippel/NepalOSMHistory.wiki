@@ -131,7 +131,7 @@ from django.db import migrations # we use this to modify our database
 from osmhistorynepal.models import Member, Feature # these are our models
 ````
 We need a function that can tell if a point is inside a poly, so that we can decide if the point we are parsing is inside the country we are interested in mapping (in my case Nepal).
-````
+````PYTHON
 poly = []
 plyln = 0
 # we begin by making out poly
