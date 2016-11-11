@@ -20,6 +20,7 @@ For this to work, you need to install a huge amount of stuff.  I'm fairly certai
 ###Getting Started
 
 I used a bunch of online tutorials to get started. Here are the ones I found most helpful.
+
 1. [Official Model API](https://docs.djangoproject.com/en/1.10/ref/contrib/gis/model-api/)
 2. [Official GeoDjango Installation docs](https://docs.djangoproject.com/en/1.10/ref/contrib/gis/install/)
 3. [A Guide to Testing in Django](http://toastdriven.com/blog/2011/apr/10/guide-to-testing-in-django/)
@@ -27,6 +28,7 @@ I used a bunch of online tutorials to get started. Here are the ones I found mos
 5. [Howto install Postgresql and PostGIS on Ubuntu Trusty 14.04 with secure tunnel for connections](http://www.saintsjd.com/2014/08/13/howto-install-postgis-on-ubuntu-trusty.html)
 
 A few tips:
+
 1. You need to enable all the extensions for the GIS stuff and the extension for `hstore` in PSQL.
 2. Either put your `virtualenv` in the directory of your Django project, or put both in a folder which contains nothing else, so you don't accidentally delete your `virtualenv` later on as I may have done.
 
@@ -37,4 +39,21 @@ At this point I presume you've gotten the dependencies on your computer and figu
 ##Settings.py
 
 Modify your `settings.py` as follows:
-1. 
+
+1. You need to add GIS stuff and your app name to INSTALLED_APPS
+````PYTHON
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'django.contrib.postgres',
+    'django.contrib.gis',
+    'django_hstore',
+    'osmhistorynepal', # your app name
+]
+````
+2. Set the `ENGINE` in `DATABASES` to 'django.contrib.gis.db.backends.postgis'
+
