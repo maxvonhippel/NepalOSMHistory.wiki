@@ -36,20 +36,21 @@ The Cards auto-update based on changes in a JSON file.  The JSON file looks like
 
 * Ways
  * first
-  * Rank
-  * OSM Username
-  * Ways
-  * Most Frequently edited POI
-  * highlight
+    * Rank
+    * OSM Username
+    * Ways
+    * Most Frequently edited POI
+    * highlight
  * second
-  * Rank
-  * OSM Username
-  * Ways
-  * Most Frequently edited POI
+    * Rank
+    * OSM Username
+    * Ways
+    * Most Frequently edited POI
  * third
-  * Rank
-  * OSM Username
-  * Ways
-  * Most Frequently edited POI
-  * highlight
+    * Rank
+    * OSM Username
+    * Ways
+    * Most Frequently edited POI
+
+We need to generate this JSON object given an arbitrary time range (`YYYY-MM-DDTHH:MM:SS+%ZZ`), bounding box (`min_lon, min_lat, max_lon, max_lat`), and (optionally) search query (`search=user:username`).
 	
