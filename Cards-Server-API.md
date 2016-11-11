@@ -28,7 +28,7 @@ The Cards auto-update based on two JSON objects.  The JSON objects look like thi
 
 We need to generate this first JSON object once a day on the server side, and provide it to the client.  We can create this with Django:
 
-````django
+````PYTHON
 # define the response obj
 def nepal_statistics_view(request):
 	# get all the objects
@@ -84,7 +84,7 @@ def nepal_statistics_view(request):
 
 We need to generate this second JSON object given an arbitrary time range (`YYYY-MM-DDTHH:MM:SS+%ZZ`), bounding box (`min_lon, min_lat, max_lon, max_lat`), and (optionally) search query (`search=user:username`).  We can create this with Django:
 
-````django
+````PYTHON
 # define the response obj
 def selection_statistics_view(request, start, end, \
 	mn_x, mn_y, mx_x, mx_y, \
