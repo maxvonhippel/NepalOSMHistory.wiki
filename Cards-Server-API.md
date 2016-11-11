@@ -1,4 +1,16 @@
-The information on this page presumes that you use the same server database structure as we do.  More information on that structure can be found in the Wiki.
+The information on this page presumes that you use the same server database structure as we do.  More information on that structure can be found in the Wiki.  **NOTE** - all code in this wiki page is currently untested.  Proceed with caution.  We're figuring it out.
+
+We will be defining some Django operations here.  For these to work, you'll need some imports.
+
+````PYTHON
+import sys
+import json
+from django.http import JsonResponse
+from django_hstore import hstore
+from django_hstore.hstore import DictionaryField
+from django.contrib.gis.geos import Point
+from osmhistorynepal.models import Member, Feature
+````
 
 The Cards auto-update based on two JSON objects.  The JSON objects look like this:
 
@@ -14,8 +26,43 @@ The Cards auto-update based on two JSON objects.  The JSON objects look like thi
 We need to generate this first JSON object once a day on the server side, and provide it to the client.  We can create this with Django:
 
 ````Python
-
-
+# define the response obj
+def nepal_statistics_view(request):
+	# get all the objects
+	ob = Feature.geoobjects
+	# make our json obj
+	nstat = {}
+	# count the distinct mappers
+	nstat['mappers'] = ob.all().values('Feature__uid').distinct().count()
+	# count the distinct buildings
+	nstat['buildings'] = ob.filter( \
+		tags__contains=['building'] \
+		).values( \
+		"feature_type","feature_id" \
+		).distinct().count()
+	# count the distinct roads
+	nstat['roads'] = ob.filter( \
+		Q(tags__contains={'bridge:yes'}) | \
+		Q(tags__contains={'tunnel:yes'}) | \
+		Q(tags__contains=['highway']) | \
+		Q(tags__contains=['layer']) | \
+		Q(tags__contains=['tracktype']) \
+		).values("feature_type","feature_id").distinct().count()
+	# count the distinct schools
+	nstat['schools'] = ob.filter( \
+		Q(tags__contains={'amenity:school'}) | \
+		Q(tags__contains={'amenity:college'}) | \
+		Q(tags__contains={'amenity:university'}) | \
+		Q(tags__contains={'amenity:kindergarten'}) | \
+		Q(tags__contains={'amenity:music_school'}) \
+		).values("feature_type","feature_id").distinct().count()
+	# count the distinct hospitals
+	nstat['hospitals'] = ob.filter( \
+		Q(tags__contains={'amenity:hospital'}) | \
+		Q(tags__contains={'building:hospital'}) \
+		).values("feature_type","feature_id").distinct().count()
+	# wrap it up in a json format
+	return JsonResponse(nstat)
 ````
 
 **Second JSON Object - Initialized on Selection Change**
