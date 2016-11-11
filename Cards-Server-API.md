@@ -1,5 +1,7 @@
 The information on this page presumes that you use the same server database structure as we do.  More information on that structure can be found in the Wiki.  **NOTE** - all code in this wiki page is currently untested.  Proceed with caution.  We're figuring it out.
 
+###Imports
+
 We will be defining some Django operations here.  For these to work, you'll need some imports.
 
 ````PYTHON
@@ -14,7 +16,7 @@ from osmhistorynepal.models import Member, Feature
 
 The Cards auto-update based on two JSON objects.  The JSON objects look like this:
 
-**First JSON Object - Initialized on Page Load**
+###First JSON Object - Initialized on Page Load
 
 * Nepal Statistics
  * Mappers
@@ -65,7 +67,7 @@ def nepal_statistics_view(request):
 	return JsonResponse(nstat)
 ````
 
-**Second JSON Object - Initialized on Selection Change**
+###Second JSON Object - Initialized on Selection Change
 
 * Selection Statistics
  * Buildings_start
@@ -119,8 +121,10 @@ We need to generate this second JSON object given an arbitrary time range (`YYYY
 
 ````
 
-**Citations**
+###Citations
+
 In the interest of academic integrity, here are the sources that helped me write the above code: 
+
 * [one](http://opensurfaces.cs.cornell.edu/docs/querying.html)
 * [two](https://docs.djangoproject.com/en/1.10/topics/db/queries/)
 * [three](https://djangonauts.github.io/django-hstore/)
