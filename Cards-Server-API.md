@@ -151,7 +151,66 @@ def selection_statistics_view(request, start, end, \
     # wrap it into the greater structure
     stat['Selection Statistics'] = sstat
     # Nodes leaderboards
-    nodes = {}
+    ns = ob.values('user').filter( \
+    	Q(timestamp__gte=start) & \
+    	Q(timestamp__lte=start) \
+    	).annotate('Nodes'=Count('user')).order_by('Nodes')[:3]
+    Nodes = {}
+    Nodes['first']['rank'] = 1
+    Nodes['second']['rank'] = 2
+    Nodes['third']['rank'] = 3
+    Nodes['first']['OSM Username'] = ns[0]['user']
+    Nodes['second']['OSM Username'] = ns[1]['user']
+    Nodes['third']['OSM Username'] = ns[2]['user']
+    Nodes['first']['Nodes'] = ns[0]['Nodes']
+    Nodes['second']['Nodes'] = ns[1]['Nodes']
+    Nodes['third']['Nodes'] = ns[2]['Nodes']
+    Nodes['first']['Most Frequently edited POI'] = \
+    	ob.filter(Q(user=ns[0]) & \
+    		Q(timestamp__gte=start) & \
+    		Q(timestamp__lte=start) \
+    		).extra(select=dict( \
+    		key = "content__Feature.tags -> 'value") \
+    	).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+    Nodes['second']['Most Frequently edited POI'] = \
+    	ob.filter(Q(user=ns[1]) & \
+    		Q(timestamp__gte=start) & \
+    		Q(timestamp__lte=start) \
+    		).extra(select=dict( \
+    		key = "content__Feature.tags -> 'value") \
+    	).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+    Nodes['third']['Most Frequently edited POI'] = \
+    	ob.filter(Q(user=ns[2]) & \
+    		Q(timestamp__gte=start) & \
+    		Q(timestamp__lte=start) \
+    		).extra(select=dict( \
+    		key = "content__Feature.tags -> 'value") \
+    	).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+    
+    Nodes['user'] = ''
+    if user == first:
+    	Nodes['first']['highlighted'] = True
+    elif user == second:
+    	Nodes['second']['highlighted'] = True
+    elif user == third:
+    	Nodes['third']['highlighted'] = True
+    elif user !== None:
+    	Nodes['user']['OSM Username'] = user
+    	Nodes['user']['rank'] = ob.values('user').filter( \
+    		Q(timestamp__gte=start) & \
+    		Q(timestamp__lte=start) \
+    		).annotate('Nodes'=Count('user')).order_by('Nodes')[user]
+    	Nodes['user']['highlighted'] = True
+    	Nodes['user']['Most Frequently edited POI'] = \
+    	ob.filter(Q(user=user) & \
+    		Q(timestamp__gte=start) & \
+    		Q(timestamp__lte=start) \
+    		).extra(select=dict( \
+    		key = "content__Feature.tags -> 'value") \
+    	).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+
+    stat['Nodes'] = Nodes
+    
     # NOT DONE, and NOT TESTED
 	# wrap it up in a json format
 	return JsonResponse(stat)
