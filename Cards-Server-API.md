@@ -1,3 +1,5 @@
+The information on this page presumes that you use the same server database structure as we do.  More information on that structure can be found in the Wiki.
+
 The Cards auto-update based on two JSON objects.  The JSON objects look like this:
 
 **First JSON Object - Initialized on Page Load**
@@ -9,7 +11,7 @@ The Cards auto-update based on two JSON objects.  The JSON objects look like thi
  * Schools
  * Hospitals
 
-We need to generate this first JSON object once a day on the server side, and provide it to the client.  We can use Django to build the JSON object like this:
+We need to generate this first JSON object once a day on the server side, and provide it to the client.  We can create this with Django:
 
 ````Python
 
