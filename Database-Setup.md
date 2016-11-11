@@ -92,6 +92,7 @@ class Feature(models.Model):
 	class Meta:
 		unique_together = (('feature_id', 'version', 'feature_type'),)
 ````
+You'll need to `makemigrations` and `migrate` before proceeding.  Read more [here](https://docs.djangoproject.com/en/1.10/topics/migrations/).
 
 ##BaseCommand
 
@@ -321,3 +322,12 @@ class Command(BaseCommand):
 		n.apply_file(filename)
 		print("Done!")
 ````
+Now go back into **settings.py** and add your base command name to the INSTALLED_APPS list.  From now on, you should be able to parse any `osh.pbf` or `osm.pbf` file to your database by executing the following:
+````BASH
+python manage.py command-name path-to-osh/osh-file start-date path-to-poly-file
+````
+For example, in my case, I could import all of the data from the planet history dump which falls within the border of Nepal like this:
+````BASH
+python manage.py populate nepal.osh.pbf 2014-12-22-03:48:01 /media/sf_SharedFolderVM/nepal.poly.txt
+````
+You can find poly files on GeoFabrik.  For example, the Nepal .poly is [here](http://download.geofabrik.de/asia/nepal.html).
