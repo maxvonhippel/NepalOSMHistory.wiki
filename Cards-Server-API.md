@@ -69,50 +69,16 @@ def nepal_statistics_view(request):
 
 ###Second JSON Object - Initialized on Selection Change
 
-* Selection Statistics
- * Buildings_start
- * Roads_start
- * Schools_start
- * Hospitals_start
- * Buildings_end
- * Roads_end
- * Schools_end
- * Hospitals_end
-
-* Nodes
- * first
-    * Rank
-    * OSM Username
-    * Nodes
-    * Most Frequently edited POI
- * second
-    * Rank
-    * OSM Username
-    * Nodes
-    * Most Frequently edited POI
- * third
-    * Rank
-    * OSM Username
-    * Nodes
-    * Most Frequently edited POI
-
-* Ways
- * first
-    * Rank
-    * OSM Username
-    * Ways
-    * Most Frequently edited POI
-    * highlight
- * second
-    * Rank
-    * OSM Username
-    * Ways
-    * Most Frequently edited POI
- * third
-    * Rank
-    * OSM Username
-    * Ways
-    * Most Frequently edited POI
+| Selection Statistics | Nodes (first, second, third, search) |  Ways (first, second, third, search) |
+|----------------------|--------------------------------------|--------------------------------------|
+| Buildings_start      | Rank                                 | Rank                                 |
+| Roads_start          | OSM Username                         | OSM Username                         |
+| Schools_start        | Nodes                                | Ways                                 |
+| Hospitals_start      | Most Frequently edited POI           | Most Frequently edited POI           |
+| Buildings_end        | highlight                            | highlight                            |
+| Roads_end            |                                      |                                      |
+| Schools_end          |                                      |                                      |
+| Hospitals_end        |                                      |                                      |
 
 We need to generate this second JSON object given an arbitrary time range (`YYYY-MM-DDTHH:MM:SS+%ZZ`), bounding box (`min_lon, min_lat, max_lon, max_lat`), and (optionally) search query (`search=user:username`).  We can create this with Django:
 
