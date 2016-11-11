@@ -242,6 +242,10 @@ def selection_statistics_view(request, start, end, \
 	return JsonResponse(stat)
 ````
 
+###TODO / Major Limitations
+
+Currently this does not actually work with ways or relations since it is selecting stuff based off of whether or not the point value falls within the bounding box but ways and relations are not single points.  Also, I haven't tested this at all, so it probably fails in any number of terrific ways.  So basically right now this is a rough draft / dumpster fire of garbage, but with some more work and some testing, it might evolve into a Mega Charizard X.
+
 ###Citations
 
 In the interest of academic integrity, here are the sources that helped me write the above code: 
