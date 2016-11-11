@@ -12,6 +12,7 @@ from django_hstore import hstore
 from django_hstore.hstore import DictionaryField
 from django.contrib.gis.geos import Point
 from osmhistorynepal.models import Member, Feature
+from django.db.models import Count
 ````
 
 The Cards auto-update based on two JSON objects.  The JSON objects look like this:
