@@ -28,7 +28,7 @@ The Cards auto-update based on two JSON objects.  The JSON objects look like thi
 
 We need to generate this first JSON object once a day on the server side, and provide it to the client.  We can create this with Django:
 
-````Python
+````django
 # define the response obj
 def nepal_statistics_view(request):
 	# get all the objects
@@ -84,7 +84,7 @@ def nepal_statistics_view(request):
 
 We need to generate this second JSON object given an arbitrary time range (`YYYY-MM-DDTHH:MM:SS+%ZZ`), bounding box (`min_lon, min_lat, max_lon, max_lat`), and (optionally) search query (`search=user:username`).  We can create this with Django:
 
-````Python
+````django
 # define the response obj
 def selection_statistics_view(request, start, end, \
 	mn_x, mn_y, mx_x, mx_y, \
@@ -163,7 +163,7 @@ def selection_statistics_view(request, start, end, \
     	).aggregate( \
     	'Ways'=Count('user'), \
     	'OSM Username'='user', \
-    	'Rank'=++i).order_by('Ways')[:3]
+    	'Rank'=(1 + i)).order_by('Ways')[:3]
     # nodes
     ns = ob.values('user').filter( \
     	Q(timestamp__gte=start) & \
@@ -172,7 +172,7 @@ def selection_statistics_view(request, start, end, \
     	).aggregate( \
     	'Nodes'=Count('user'), \
     	'OSM Username'='user', \
-    	'Rank'=++i).order_by('Nodes')[:3]
+    	'Rank'=(1 + i)).order_by('Nodes')[:3]
     pres = ['first', 'second', 'third']
     # put them in our stat object and find most freq. edited POI
     foundnodes = False
@@ -246,4 +246,4 @@ def selection_statistics_view(request, start, end, \
 
 In the interest of academic integrity, here are the sources that helped me write the above code: 
 
-[one](http://opensurfaces.cs.cornell.edu/docs/querying.html), [two](https://docs.djangoproject.com/en/1.10/topics/db/queries/), [three](https://djangonauts.github.io/django-hstore/), [four](https://www.quora.com/How-do-I-use-Django-filter-with-multiple-values-on-the-same-query-field), [five](http://stackoverflow.com/questions/3483307/django-query-select-distinct-by-field-pairs), [six](https://realpython.com/blog/python/fun-with-djangos-new-postgres-features/), [seven](http://stackoverflow.com/questions/2428092/creating-a-json-response-using-django-and-python), [eight](http://stackoverflow.com/questions/32971397/how-to-do-spatial-lookup-contained-on-multipolygon-or-several-polygons), [nine](http://stackoverflow.com/questions/4668619/django-database-query-how-to-filter-objects-by-date-range), [ten](http://django.cowhite.com/blog/working-with-url-get-post-parameters-in-django/), [eleven](http://stackoverflow.com/questions/10040143/how-to-do-a-less-than-or-equal-to-filter-in-django-queryset), [twelve](http://stackoverflow.com/questions/27849794/check-if-multipolygon-contains-point-in-geodjango)
+[one](http://opensurfaces.cs.cornell.edu/docs/querying.html), [two](https://docs.djangoproject.com/en/1.10/topics/db/queries/), [three](https://djangonauts.github.io/django-hstore/), [four](https://www.quora.com/How-do-I-use-Django-filter-with-multiple-values-on-the-same-query-field), [five](http://stackoverflow.com/questions/3483307/django-query-select-distinct-by-field-pairs), [six](https://realpython.com/blog/python/fun-with-djangos-new-postgres-features/), [seven](http://stackoverflow.com/questions/2428092/creating-a-json-response-using-django-and-python), [eight](http://stackoverflow.com/questions/32971397/how-to-do-spatial-lookup-contained-on-multipolygon-or-several-polygons), [nine](http://stackoverflow.com/questions/4668619/django-database-query-how-to-filter-objects-by-date-range), [ten](http://django.cowhite.com/blog/working-with-url-get-post-parameters-in-django/), [eleven](http://stackoverflow.com/questions/10040143/how-to-do-a-less-than-or-equal-to-filter-in-django-queryset), [twelve](http://stackoverflow.com/questions/27849794/check-if-multipolygon-contains-point-in-geodjango), [twelve](http://django.cowhite.com/blog/working-with-url-get-post-parameters-in-django/), [thirteen](http://stackoverflow.com/questions/12522966/django-orm-hstore-counting-unique-values-of-a-key), [fourteen](http://stackoverflow.com/questions/9495950/how-to-implement-associative-array-not-dictionary-in-python), [fifteen](http://stackoverflow.com/questions/1042596/get-the-index-of-an-element-in-a-queryset), [sixteen](http://stackoverflow.com/questions/1042596/get-the-index-of-an-element-in-a-queryset), [seventeen](http://stackoverflow.com/questions/4830824/simple-ranking-of-queryset-in-django-template)
