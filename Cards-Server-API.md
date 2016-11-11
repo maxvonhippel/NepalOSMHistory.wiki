@@ -19,20 +19,20 @@ The Cards auto-update based on changes in a JSON file.  The JSON file looks like
 
 * Nodes
  * first
-  * Rank
-  * OSM Username
-  * Nodes
-  * Most Frequently edited POI
+    * Rank
+    * OSM Username
+    * Nodes
+    * Most Frequently edited POI
  * second
-  * Rank
-  * OSM Username
-  * Nodes
-  * Most Frequently edited POI
-* third
-  * Rank
-  * OSM Username
-  * Nodes
-  * Most Frequently edited POI
+    * Rank
+    * OSM Username
+    * Nodes
+    * Most Frequently edited POI
+ * third
+    * Rank
+    * OSM Username
+    * Nodes
+    * Most Frequently edited POI
 
 * Ways
  * first
