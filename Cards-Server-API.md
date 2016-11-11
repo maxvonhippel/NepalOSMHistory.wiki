@@ -151,68 +151,93 @@ def selection_statistics_view(request, start, end, \
         ).values("feature_type","feature_id").distinct().count() 
     # wrap it into the greater structure
     stat['Selection Statistics'] = sstat
-    # Nodes leaderboards
+    # Nodes & Ways leaderboards
+    # find top three contributors to Nodes
+    i = 0
+    w = 0
+    # ways
+    ws = ob.values('user').filter( \
+    	Q(timestamp__gte=start) & \
+    	Q(timestamp__lte=start) & \
+    	Q(feature_type='way') \
+    	).aggregate( \
+    	'Ways'=Count('user'), \
+    	'OSM Username'='user', \
+    	'Rank'=++i).order_by('Ways')[:3]
+    # nodes
     ns = ob.values('user').filter( \
     	Q(timestamp__gte=start) & \
-    	Q(timestamp__lte=start) \
-    	).annotate('Nodes'=Count('user')).order_by('Nodes')[:3]
-    Nodes = {}
-    Nodes['first']['rank'] = 1
-    Nodes['second']['rank'] = 2
-    Nodes['third']['rank'] = 3
-    Nodes['first']['OSM Username'] = ns[0]['user']
-    Nodes['second']['OSM Username'] = ns[1]['user']
-    Nodes['third']['OSM Username'] = ns[2]['user']
-    Nodes['first']['Nodes'] = ns[0]['Nodes']
-    Nodes['second']['Nodes'] = ns[1]['Nodes']
-    Nodes['third']['Nodes'] = ns[2]['Nodes']
-    Nodes['first']['Most Frequently edited POI'] = \
-    	ob.filter(Q(user=ns[0]) & \
+    	Q(timestamp__lte=start) & \
+    	Q(feature_type='node')
+    	).aggregate( \
+    	'Nodes'=Count('user'), \
+    	'OSM Username'='user', \
+    	'Rank'=++i).order_by('Nodes')[:3]
+    pres = ['first', 'second', 'third']
+    # put them in our stat object and find most freq. edited POI
+    foundnodes = False
+    foundways = False
+    for index in range(len(pres)):
+    	# Nodes
+    	stat['Nodes'][pres[index]] = ns[index]
+    	stat['Nodes'][pres[index]]['Most Frequently edited POI'] = \
+    		ob.filter(Q(user=pres[index]['OSM Username']) & \
     		Q(timestamp__gte=start) & \
-    		Q(timestamp__lte=start) \
+    		Q(timestamp__lte=start) & \
+    		Q(feature_type='node') \
     		).extra(select=dict( \
     		key = "content__Feature.tags -> 'value") \
-    	).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
-    Nodes['second']['Most Frequently edited POI'] = \
-    	ob.filter(Q(user=ns[1]) & \
+    		).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+    	if user == stat['Nodes']pres[index]['OSM Username']:
+    		stat['Nodes'][pres[index]]['highlighted'] = True
+    		foundnodes = True
+    	# Ways
+    	stat['Ways'][pres[index]] = ws[index]
+    	stat['Ways'][pres[index]]['Most Frequently edited POI'] = \
+    		ob.filter(Q(user=pres[index]['OSM Username']) & \
     		Q(timestamp__gte=start) & \
-    		Q(timestamp__lte=start) \
+    		Q(timestamp__lte=start) & \
+    		Q(feature_type='way') \
     		).extra(select=dict( \
     		key = "content__Feature.tags -> 'value") \
-    	).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
-    Nodes['third']['Most Frequently edited POI'] = \
-    	ob.filter(Q(user=ns[2]) & \
-    		Q(timestamp__gte=start) & \
-    		Q(timestamp__lte=start) \
-    		).extra(select=dict( \
-    		key = "content__Feature.tags -> 'value") \
-    	).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
-    
-    Nodes['user'] = ''
-    if user == first:
-    	Nodes['first']['highlighted'] = True
-    elif user == second:
-    	Nodes['second']['highlighted'] = True
-    elif user == third:
-    	Nodes['third']['highlighted'] = True
-    elif user !== None:
-    	Nodes['user']['OSM Username'] = user
-    	Nodes['user']['rank'] = ob.values('user').filter( \
+    		).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+    	if user == stat['Ways']pres[index]['OSM Username']:
+    		stat['Ways'][pres[index]]['highlighted'] = True
+    		foundways = True
+    # user search nodes
+    if user !== None and not foundnodes:
+    	stat['Nodes']['user']['OSM Username'] = user
+    	stat['Nodes']['user']['rank'] = ob.values('user').filter( \
     		Q(timestamp__gte=start) & \
     		Q(timestamp__lte=start) \
     		).annotate('Nodes'=Count('user')).order_by('Nodes')[user]
-    	Nodes['user']['highlighted'] = True
-    	Nodes['user']['Most Frequently edited POI'] = \
+    	stat['Nodes']['user']['highlighted'] = True
+    	stat['Nodes']['user']['Most Frequently edited POI'] = \
     	ob.filter(Q(user=user) & \
     		Q(timestamp__gte=start) & \
-    		Q(timestamp__lte=start) \
+    		Q(timestamp__lte=start) & \
+    		Q(feature_type='node') \
     		).extra(select=dict( \
     		key = "content__Feature.tags -> 'value") \
     	).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
-
-    stat['Nodes'] = Nodes
-    
-    # NOT DONE, and NOT TESTED
+    # user search ways
+    if user !== None and not foundways:
+    	stat['Ways']['user']['OSM Username'] = user
+    	stat['Ways']['user']['rank'] = ob.values('user').filter( \
+    		Q(timestamp__gte=start) & \
+    		Q(timestamp__lte=start) & \
+    		Q(feature_type='way') \
+    		).annotate('Ways'=Count('user')).order_by('Ways')[user]
+    	stat['Ways']['user']['highlighted'] = True
+    	stat['Ways']['user']['Most Frequently edited POI'] = \
+    	ob.filter(Q(user=user) & \
+    		Q(timestamp__gte=start) & \
+    		Q(timestamp__lte=start) & \
+    		Q(feature_type='way') \
+    		).extra(select=dict( \
+    		key = "content__Feature.tags -> 'value") \
+    	).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+    # NOT TESTED, ALMOST DEFINITELY DOES NOT WORK, PROCEED WITH CAUTION
 	# wrap it up in a json format
 	return JsonResponse(stat)
 ````
