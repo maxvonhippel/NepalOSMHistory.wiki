@@ -120,4 +120,11 @@ We need to generate this second JSON object given an arbitrary time range (`YYYY
 ````
 
 **Citations**
-In the interest of academic integrity, here are the sources that helped me write the above code: [one](http://opensurfaces.cs.cornell.edu/docs/querying.html), [two](https://docs.djangoproject.com/en/1.10/topics/db/queries/), [three](https://djangonauts.github.io/django-hstore/), [four](https://www.quora.com/How-do-I-use-Django-filter-with-multiple-values-on-the-same-query-field), [five](http://stackoverflow.com/questions/3483307/django-query-select-distinct-by-field-pairs), [six](https://realpython.com/blog/python/fun-with-djangos-new-postgres-features/), [seven](http://stackoverflow.com/questions/2428092/creating-a-json-response-using-django-and-python).
+In the interest of academic integrity, here are the sources that helped me write the above code: 
+* [one](http://opensurfaces.cs.cornell.edu/docs/querying.html)
+* [two](https://docs.djangoproject.com/en/1.10/topics/db/queries/)
+* [three](https://djangonauts.github.io/django-hstore/)
+* [four](https://www.quora.com/How-do-I-use-Django-filter-with-multiple-values-on-the-same-query-field)
+* [five](http://stackoverflow.com/questions/3483307/django-query-select-distinct-by-field-pairs)
+* [six](https://realpython.com/blog/python/fun-with-djangos-new-postgres-features/)
+* [seven](http://stackoverflow.com/questions/2428092/creating-a-json-response-using-django-and-python)
