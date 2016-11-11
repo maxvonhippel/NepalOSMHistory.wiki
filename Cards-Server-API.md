@@ -70,6 +70,7 @@ def nepal_statistics_view(request):
 
 ###Second JSON Object - Initialized on Selection Change
 
+
 | Selection Statistics | Nodes (first, second, third, search) |  Ways (first, second, third, search) |
 |----------------------|--------------------------------------|--------------------------------------|
 | Buildings_start      | Rank                                 | Rank                                 |
