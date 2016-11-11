@@ -1,5 +1,17 @@
 The information on this page presumes that you use the same server database structure as we do.  More information on that structure can be found in the Wiki.  **NOTE** - all code in this wiki page is currently untested.  Proceed with caution.  We're figuring it out.
 
+#Really Good Resources
+
+This is a short list of the very best resources I've found relating to querying a Django database.  A more complete list of sources can be found at the bottom of this Wiki page.
+
+* [Using Django querysets effectively](http://blog.etianen.com/blog/2013/06/08/django-querysets/)
+* [Aggregation Django docs](https://docs.djangoproject.com/en/1.10/topics/db/aggregation/)
+* [Exploring the Hstorefield in Django 1.8](http://matthewdaly.co.uk/blog/2015/08/01/exploring-the-hstorefield-in-django-1-dot-8/)
+
+#Script
+
+The rest of this Wiki page contains instructions for coding server-client interaction with Django and JSON data.  This page is probably the least complete/tested/developed of anything in the repo or wiki, so unless you really want to dive into the deep end of things breaking instantly, I'd recommend checking back in a few weeks and seeing if anything has been improved or tested 🎱 .
+
 ###Imports
 
 We will be defining some Django operations here.  For these to work, you'll need some imports.
