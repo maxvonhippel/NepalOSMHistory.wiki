@@ -117,8 +117,77 @@ def nepal_statistics_view(request):
 We need to generate this second JSON object given an arbitrary time range (`YYYY-MM-DDTHH:MM:SS+%ZZ`), bounding box (`min_lon, min_lat, max_lon, max_lat`), and (optionally) search query (`search=user:username`).  We can create this with Django:
 
 ````Python
-
-
+# define the response obj
+def selection_statistics_view(request, start, end, \
+	mn_x, mn_y, mx_x, mx_y, \
+	user):
+	# define our bounding box
+	box = Polygon.from_bbox((mn_x, mn_y, mx_x, mx_y))
+	# get all the objects
+	ob = Feature.geoobjects.filter(point__contained=box)
+	# make our json obj
+	stat = {}
+	# selection statistics card
+	sstat = {}
+	# count the distinct buildings as of the start time
+	bl = ob.filter(tags__contains=['building'])
+    sstat['Buildings_start'] = bl.filter( \
+    	Q(timestamp__lte=start) \
+        ).values( \
+        "feature_type","feature_id" \
+        ).distinct().count()
+	# count the distinct buildings as of the end time
+	sstat['Buildings_end'] = bl.filter( \
+        Q(timestamp__lte=end)
+        ).values( \
+        "feature_type","feature_id" \
+        ).distinct().count()
+    # count the distinct roads as of the start time
+    rd = ob.filter( \
+        Q(tags__contains={'bridge:yes'}) | \
+        Q(tags__contains={'tunnel:yes'}) | \
+        Q(tags__contains=['highway']) | \
+        Q(tags__contains=['layer']) | \
+        Q(tags__contains=['tracktype']) )
+    sstat['Roads_start'] = rd.filter( \
+    	timestamp__lte=start \
+        ).values("feature_type","feature_id").distinct().count()
+    # count the distinct roads as of the end time
+    sstat['Roads_end'] = rd.filter( \
+    	timestamp__lte=end \
+    	).values("feature_type","feature_id").distinct().count()
+	# count the distinct schools as of the start time
+	sc = ob.filter( \
+        Q(tags__contains={'amenity:school'}) | \
+        Q(tags__contains={'amenity:college'}) | \
+        Q(tags__contains={'amenity:university'}) | \
+        Q(tags__contains={'amenity:kindergarten'}) | \
+        Q(tags__contains={'amenity:music_school'}) \
+        ).values("feature_type","feature_id").distinct().count()
+	sstat['Schools_start'] = sc.filter( \
+    	timestamp__lte=start \
+        ).values("feature_type","feature_id").distinct().count()
+	sstat['Schools_end'] = sc.filter( \
+    	timestamp__lte=end \
+        ).values("feature_type","feature_id").distinct().count()
+	# count the distinct hospitals as of the start time
+    hs = ob.filter( \
+        Q(tags__contains={'amenity:hospital'}) | \
+        Q(tags__contains={'building:hospital'}) \
+        )
+    sstat['Hospitals_start'] = hs.filter( \
+    	timestamp__lte=start \
+        ).values("feature_type","feature_id").distinct().count()
+    sstat['Hospitals_end'] = hs.filter( \
+    	timestamp__lte=end \
+        ).values("feature_type","feature_id").distinct().count() 
+    # wrap it into the greater structure
+    stat['Selection Statistics'] = sstat
+    # Nodes leaderboards
+    nodes = {}
+    # NOT DONE, and NOT TESTED
+	# wrap it up in a json format
+	return JsonResponse(stat)
 ````
 
 ###Citations
