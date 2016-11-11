@@ -160,10 +160,4 @@ def selection_statistics_view(request, start, end, \
 
 In the interest of academic integrity, here are the sources that helped me write the above code: 
 
-* [one](http://opensurfaces.cs.cornell.edu/docs/querying.html)
-* [two](https://docs.djangoproject.com/en/1.10/topics/db/queries/)
-* [three](https://djangonauts.github.io/django-hstore/)
-* [four](https://www.quora.com/How-do-I-use-Django-filter-with-multiple-values-on-the-same-query-field)
-* [five](http://stackoverflow.com/questions/3483307/django-query-select-distinct-by-field-pairs)
-* [six](https://realpython.com/blog/python/fun-with-djangos-new-postgres-features/)
-* [seven](http://stackoverflow.com/questions/2428092/creating-a-json-response-using-django-and-python)
+[one](http://opensurfaces.cs.cornell.edu/docs/querying.html), [two](https://docs.djangoproject.com/en/1.10/topics/db/queries/), [three](https://djangonauts.github.io/django-hstore/), [four](https://www.quora.com/How-do-I-use-Django-filter-with-multiple-values-on-the-same-query-field), [five](http://stackoverflow.com/questions/3483307/django-query-select-distinct-by-field-pairs), [six](https://realpython.com/blog/python/fun-with-djangos-new-postgres-features/), [seven](http://stackoverflow.com/questions/2428092/creating-a-json-response-using-django-and-python), [eight](http://stackoverflow.com/questions/32971397/how-to-do-spatial-lookup-contained-on-multipolygon-or-several-polygons), [nine](http://stackoverflow.com/questions/4668619/django-database-query-how-to-filter-objects-by-date-range), [ten](http://django.cowhite.com/blog/working-with-url-get-post-parameters-in-django/), [eleven](http://stackoverflow.com/questions/10040143/how-to-do-a-less-than-or-equal-to-filter-in-django-queryset), [twelve](http://stackoverflow.com/questions/27849794/check-if-multipolygon-contains-point-in-geodjango)
