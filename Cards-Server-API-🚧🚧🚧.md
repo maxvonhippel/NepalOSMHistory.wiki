@@ -84,6 +84,10 @@ To print this data (for debugging, or just when you receive it on the client end
 # assuming blarg = JsonResponse(nstat)
 print(blarg.content)
 ````
+````BASH
+> b'{"hospitals": 981, "mappers": 2405, "buildings": 142, "roads": 3420, "schools": 4181}`
+````
+(example data generated using [@MaZderMind](https://github.com/MaZderMind)'s up-to-early-2015 Nepal history extract)
 
 ###Second JSON Object - Initialized on Selection Change
 
