@@ -77,7 +77,7 @@ class Member(models.Model):
 		return self.ref
 
 class Feature(models.Model):
-	feature_id = models.BigIntegerField(default=0) # the OSM id of the feature
+	feature_id = models.CharField(max_length=200) # the OSM id of the feature
 	version = models.IntegerField(default=0) # how many times the feature has been edited before this
 	changeset = models.BigIntegerField(default=0) # points to when/where it was modified in OSM
 	uid = models.CharField(max_length=200) # id of the user who created or edited the feature
