@@ -114,7 +114,9 @@ def selection_statistics_view(request, start, end, \
 	# define our bounding box
 	box = Polygon.from_bbox((mn_x, mn_y, mx_x, mx_y))
 	# get all the objects
-	ob = Feature.geoobjects.filter(point__contained=box)
+	ndtmp = Feature.geoobjects.filter(point__contained=box)
+        ndids = ndtmp.value(feature_id)
+        # IN PROGRESS
 	# make our json obj
 	stat = {}
 	# selection statistics card
