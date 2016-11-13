@@ -114,8 +114,11 @@ def selection_statistics_view(request, start, end, \
 	# define our bounding box
 	box = Polygon.from_bbox((mn_x, mn_y, mx_x, mx_y))
 	# get all the objects
-	ndtmp = Feature.geoobjects.filter(point__contained=box)
-        ndids = ndtmp.value(feature_id)
+	ndtmp = Feature.geoobjects.filter(Q(point__contained=box) & Q(feature_type='node'))
+        sids = [str(i) for i in list(ndtmp.values('feature_id'))]
+        # now make a query set that contains all rels and ways with at least one member with an id in sids
+        rfids = Member.objects.filter(ref__in=sids)
+        
         # IN PROGRESS
 	# make our json obj
 	stat = {}
