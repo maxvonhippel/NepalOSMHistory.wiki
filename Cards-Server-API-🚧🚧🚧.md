@@ -24,7 +24,7 @@ from django.http import JsonResponse
 from django_hstore import hstore
 from django_hstore.hstore import DictionaryField
 from django.contrib.gis.geos import Point
-from osmhistorynepal.models import Member, Feature
+from osmhistorynepal.models import Member, Feature # your appname.models, and your model names, here
 from django.db.models import Count
 from django.contrib.gis.geos import Polygon
 ````
@@ -66,18 +66,17 @@ def nepal_statistics_view(request):
 		).values("feature_type","feature_id").distinct().count()
 	# count the distinct schools
 	nstat['schools'] = ob.filter( \
-		Q(tags__contains={'amenity':'school'}) | \
-		Q(tags__contains={'amenity':'college'}) | \
-		Q(tags__contains={'amenity':'university'}) | \
-		Q(tags__contains={'amenity':'kindergarten'}) | \
-		Q(tags__contains={'amenity':'music_school'}) \
+		Q(tags__values__contains=['school']) | \
+		Q(tags__values__contains=['college']) | \
+		Q(tags__values__contains=['university']) | \
+		Q(tags__values__contains=['kindergarten']) | \
+		Q(tags__values__contains=['music_school']) \
 		).values("feature_type","feature_id").distinct().count()
 	# count the distinct hospitals
 	nstat['hospitals'] = ob.filter( \
-		Q(tags__contains={'amenity':'hospital'}) | \
-		Q(tags__contains={'building':'hospital'}) \
+		Q(tags__values__contains=['hospital']) \
 		).values("feature_type","feature_id").distinct().count()
-	# wrap it up in a json format
+	# wrap it up in a json format and return it
 	return JsonResponse(nstat)
 ````
 To print this data (for debugging, or just when you receive it on the client end):
@@ -109,164 +108,147 @@ We need to generate this second JSON object given an arbitrary time range (`YYYY
 ````PYTHON
 # define the response obj
 def selection_statistics_view(request, start, end, \
-	mn_x, mn_y, mx_x, mx_y, \
-	user):
-	# define our bounding box
-	box = Polygon.from_bbox((mn_x, mn_y, mx_x, mx_y))
-	# get all the objects
-	ndtmp = Feature.geoobjects.filter(Q(point__contained=box) & Q(feature_type='node'))
+    mn_x, mn_y, mx_x, mx_y, \
+    user):
+    # define our bounding box
+    box = Polygon.from_bbox((mn_x, mn_y, mx_x, mx_y))
+    # get all the objects
+    ndtmp = Feature.geoobjects.filter(Q(point__contained=box) & Q(feature_type='node'))
         sids = [str(i) for i in list(ndtmp.values('feature_id'))]
         # now make a query set that contains all rels and ways with at least one member with an id in sids
-        rfids = Member.objects.filter(ref__in=sids)
-        
-        # IN PROGRESS
-	# make our json obj
-	stat = {}
-	# selection statistics card
-	sstat = {}
-	# count the distinct buildings as of the start time
-	bl = ob.filter(tags__contains=['building'])
-    sstat['Buildings_start'] = bl.filter( \
-    	Q(timestamp__lte=start) \
-        ).values( \
-        "feature_type","feature_id" \
+        okmems = Member.objects.filter(ref__in=sids)
+        relsways = Feature.geoobjects.filter(members__in=okmems)
+        # now combine with nodes
+        op = relsways | ndtmp
+    # make our json obj
+    stat = {}
+    # selection statistics card
+    sstat = {}
+    # count the distinct buildings as of the start time
+    bl = ob.filter(tags__contains=['building'])
+        sstat['Buildings_start'] = bl.filter( \
+        Q(timestamp__lte=start) \
+        ).values("feature_type","feature_id" \
         ).distinct().count()
-	# count the distinct buildings as of the end time
-	sstat['Buildings_end'] = bl.filter( \
+    # count the distinct buildings as of the end time
+    sstat['Buildings_end'] = bl.filter( \
         Q(timestamp__lte=end)
         ).values( \
         "feature_type","feature_id" \
         ).distinct().count()
     # count the distinct roads as of the start time
     rd = ob.filter( \
-        Q(tags__contains={'bridge:yes'}) | \
-        Q(tags__contains={'tunnel:yes'}) | \
-        Q(tags__contains=['highway']) | \
-        Q(tags__contains=['layer']) | \
-        Q(tags__contains=['tracktype']) )
-    sstat['Roads_start'] = rd.filter( \
-    	timestamp__lte=start \
-        ).values("feature_type","feature_id").distinct().count()
+        Q(tags__contains={'bridge':'yes'}) | \
+        Q(tags__contains={'tunnel':'yes'}) | \
+        Q(tags__values__contains=['highway']) | \
+        Q(tags__values__contains=['layer']) | \
+        Q(tags__keys__contains=['tracktype']) )
+    sstat['Roads_start'] = rd.filter(timestamp__lte=start).values( \
+        "feature_type","feature_id").distinct().count()
     # count the distinct roads as of the end time
-    sstat['Roads_end'] = rd.filter( \
-    	timestamp__lte=end \
-    	).values("feature_type","feature_id").distinct().count()
-	# count the distinct schools as of the start time
-	sc = ob.filter( \
-        Q(tags__contains={'amenity:school'}) | \
-        Q(tags__contains={'amenity:college'}) | \
-        Q(tags__contains={'amenity:university'}) | \
-        Q(tags__contains={'amenity:kindergarten'}) | \
-        Q(tags__contains={'amenity:music_school'}) \
-        ).values("feature_type","feature_id").distinct().count()
-	sstat['Schools_start'] = sc.filter( \
-    	timestamp__lte=start \
-        ).values("feature_type","feature_id").distinct().count()
-	sstat['Schools_end'] = sc.filter( \
-    	timestamp__lte=end \
-        ).values("feature_type","feature_id").distinct().count()
-	# count the distinct hospitals as of the start time
-    hs = ob.filter( \
-        Q(tags__contains={'amenity:hospital'}) | \
-        Q(tags__contains={'building:hospital'}) \
-        )
-    sstat['Hospitals_start'] = hs.filter( \
-    	timestamp__lte=start \
-        ).values("feature_type","feature_id").distinct().count()
-    sstat['Hospitals_end'] = hs.filter( \
-    	timestamp__lte=end \
-        ).values("feature_type","feature_id").distinct().count() 
+    sstat['Roads_end'] = rd.filter(timestamp__lte=end).values( \
+        "feature_type","feature_id").distinct().count()
+    # count the distinct schools as of the start time
+    sc = ob.filter( \
+        Q(tags__values__contains=['school']) | \
+        Q(tags__values__contains=['college']) | \
+        Q(tags__values__contains=['university']) | \
+        Q(tags__values__contains=['kindergarten']) | \
+        Q(tags__values__contains=['music_school']) )
+    sstat['Schools_start'] = sc.filter(timestamp__lte=start).values( \
+        "feature_type","feature_id").distinct().count()
+    sstat['Schools_end'] = sc.filter(timestamp__lte=end).values( \
+        "feature_type","feature_id").distinct().count()
+    # count the distinct schools as of the end time
+    sstat['Schools_end'] = sc.filter(timestamp__lte=end).values( \
+        "feature_type","feature_id").distinct().count()
+    sstat['Schools_end'] = sc.filter(timestamp__lte=end).values( \
+        "feature_type","feature_id").distinct().count()
+    # count the distinct hospitals as of the start time
+    hs = ob.filter(tags__values__contains=['hospital'])
+    sstat['Hospitals_start'] = hs.filter(timestamp__lte=start).values( \
+        "feature_type","feature_id").distinct().count()
+    sstat['Hospitals_end'] = hs.filter(timestamp__lte=end).values( \
+        "feature_type","feature_id").distinct().count() 
     # wrap it into the greater structure
     stat['Selection Statistics'] = sstat
     # Nodes & Ways leaderboards
     # find top three contributors to Nodes
-    i = 0
-    w = 0
+    def itersim():
+        def __iter__(self):
+            self.num = 0
+            return self
+        def __next__(self):
+            num = self.num
+            self.num += 1
+            return num
+    i = iter(intersim())
+    w = iter(intersim())
     # ways
     ws = ob.values('user').filter( \
-    	Q(timestamp__gte=start) & \
-    	Q(timestamp__lte=start) & \
-    	Q(feature_type='way') \
-    	).aggregate( \
-    	'Ways'=Count('user'), \
-    	'OSM Username'='user', \
-    	'Rank'=(1 + i)).order_by('Ways')[:3]
+        Q(timestamp__range=[start,end]) & Q(feature_type='way') \
+        ).aggregate('Ways'=Count('user'), 'OSM Username'='user', \
+        'Rank'= next(i)).order_by('Ways')[:3]
     # nodes
     ns = ob.values('user').filter( \
-    	Q(timestamp__gte=start) & \
-    	Q(timestamp__lte=start) & \
-    	Q(feature_type='node')
-    	).aggregate( \
-    	'Nodes'=Count('user'), \
-    	'OSM Username'='user', \
-    	'Rank'=(1 + i)).order_by('Nodes')[:3]
-    pres = ['first', 'second', 'third']
+        Q(timestamp__gte=start) & Q(timestamp__lte=start) & Q(feature_type='node')
+        ).aggregate('Nodes'=Count('user'), 'OSM Username'='user', \
+        'Rank'= next(w)).order_by('Nodes')[:3]
     # put them in our stat object and find most freq. edited POI
+    pres = ['first', 'second', 'third']
     foundnodes = False
     foundways = False
     for index in range(len(pres)):
-    	# Nodes
-    	stat['Nodes'][pres[index]] = ns[index]
-    	stat['Nodes'][pres[index]]['Most Frequently edited POI'] = \
-    		ob.filter(Q(user=pres[index]['OSM Username']) & \
-    		Q(timestamp__gte=start) & \
-    		Q(timestamp__lte=start) & \
-    		Q(feature_type='node') \
-    		).extra(select=dict( \
-    		key = "content__Feature.tags -> 'value") \
-    		).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
-    	if user == stat['Nodes']pres[index]['OSM Username']:
-    		stat['Nodes'][pres[index]]['highlighted'] = True
-    		foundnodes = True
-    	# Ways
-    	stat['Ways'][pres[index]] = ws[index]
-    	stat['Ways'][pres[index]]['Most Frequently edited POI'] = \
-    		ob.filter(Q(user=pres[index]['OSM Username']) & \
-    		Q(timestamp__gte=start) & \
-    		Q(timestamp__lte=start) & \
-    		Q(feature_type='way') \
-    		).extra(select=dict( \
-    		key = "content__Feature.tags -> 'value") \
-    		).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
-    	if user == stat['Ways']pres[index]['OSM Username']:
-    		stat['Ways'][pres[index]]['highlighted'] = True
-    		foundways = True
+        # Nodes
+        stat['Nodes'][pres[index]] = ns[index]
+        stat['Nodes'][pres[index]]['Most Frequently edited POI'] = \
+            ob.filter(Q(user=pres[index]['OSM Username']) & \
+            Q(timestamp__range=[start,end]) & \
+            Q(feature_type='node') \
+            ).extra(select=dict( \
+            key = "content__Feature.tags -> 'value'") \
+            ).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+        if user == stat['Nodes'][pres[index]]['OSM Username']:
+            stat['Nodes'][pres[index]]['highlighted'] = True
+            foundnodes = True
+        # Ways
+        stat['Ways'][pres[index]] = ws[index]
+        stat['Ways'][pres[index]]['Most Frequently edited POI'] = \
+            ob.filter(Q(user=pres[index]['OSM Username']) & \
+            Q(timestamp__range=[start,end]) & \
+            Q(feature_type='way') \
+            ).extra(select=dict( \
+            key = "content__Feature.tags -> 'value") \
+            ).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+        if user == stat['Ways'][pres[index]]['OSM Username']:
+            stat['Ways'][pres[index]]['highlighted'] = True
+            foundways = True
     # user search nodes
     if user !== None and not foundnodes:
-    	stat['Nodes']['user']['OSM Username'] = user
-    	stat['Nodes']['user']['rank'] = ob.values('user').filter( \
-    		Q(timestamp__gte=start) & \
-    		Q(timestamp__lte=start) \
-    		).annotate('Nodes'=Count('user')).order_by('Nodes')[user]
-    	stat['Nodes']['user']['highlighted'] = True
-    	stat['Nodes']['user']['Most Frequently edited POI'] = \
-    	ob.filter(Q(user=user) & \
-    		Q(timestamp__gte=start) & \
-    		Q(timestamp__lte=start) & \
-    		Q(feature_type='node') \
-    		).extra(select=dict( \
-    		key = "content__Feature.tags -> 'value") \
-    	).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+        stat['Nodes']['user']['OSM Username'] = user
+        stat['Nodes']['user']['rank'] = ob.values('user').filter( \
+            Q(timestamp__range=[start,end]) & Q(feature_type='node') \
+            ).annotate('Nodes'=Count('user')).order_by('Nodes')[user]
+        stat['Nodes']['user']['highlighted'] = True
+        stat['Nodes']['user']['Most Frequently edited POI'] = \
+            ob.filter(Q(user=user) & Q(timestamp__range=[start,end]) & \
+            Q(feature_type='node') ).extra(select=dict( \
+            key = "content__Feature.tags -> 'value'") \
+            ).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
     # user search ways
     if user !== None and not foundways:
-    	stat['Ways']['user']['OSM Username'] = user
-    	stat['Ways']['user']['rank'] = ob.values('user').filter( \
-    		Q(timestamp__gte=start) & \
-    		Q(timestamp__lte=start) & \
-    		Q(feature_type='way') \
-    		).annotate('Ways'=Count('user')).order_by('Ways')[user]
-    	stat['Ways']['user']['highlighted'] = True
-    	stat['Ways']['user']['Most Frequently edited POI'] = \
-    	ob.filter(Q(user=user) & \
-    		Q(timestamp__gte=start) & \
-    		Q(timestamp__lte=start) & \
-    		Q(feature_type='way') \
-    		).extra(select=dict( \
-    		key = "content__Feature.tags -> 'value") \
-    	).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
-    # NOT TESTED, ALMOST DEFINITELY DOES NOT WORK, PROCEED WITH CAUTION
-	# wrap it up in a json format
-	return JsonResponse(stat)
+        stat['Ways']['user']['OSM Username'] = user
+        stat['Ways']['user']['rank'] = ob.values('user').filter( \
+            Q(timestamp__range=[start,end]) & Q(feature_type='way') \
+            ).annotate('Ways'=Count('user')).order_by('Ways')[user]
+        stat['Ways']['user']['highlighted'] = True
+        stat['Ways']['user']['Most Frequently edited POI'] = \
+            ob.filter(Q(user=user) & Q(timestamp__range=[start,end]) & \
+            Q(feature_type='way') ).extra(select=dict( \
+            key = "content__Feature.tags -> 'value'") \
+            ).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+    # wrap it up in a json format
+    return JsonResponse(stat)
 ````
 
 ###TODO / Major Limitations
