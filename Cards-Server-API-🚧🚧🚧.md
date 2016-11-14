@@ -114,12 +114,12 @@ def selection_statistics_view(request, start, end, \
     box = Polygon.from_bbox((mn_x, mn_y, mx_x, mx_y))
     # get all the objects
     ndtmp = Feature.geoobjects.filter(Q(point__contained=box) & Q(feature_type='node'))
-        sids = [str(i) for i in list(ndtmp.values('feature_id'))]
-        # now make a query set that contains all rels and ways with at least one member with an id in sids
-        okmems = Member.objects.filter(ref__in=sids)
-        relsways = Feature.geoobjects.filter(members__in=okmems)
-        # now combine with nodes
-        op = relsways | ndtmp
+    sids = [str(i) for i in list(ndtmp.values('feature_id'))]
+    # now make a query set that contains all rels and ways with at least one member with an id in sids
+    okmems = Member.objects.filter(ref__in=sids)
+    relsways = Feature.geoobjects.filter(members__in=okmems)
+    # now combine with nodes
+    op = relsways | ndtmp
     # make our json obj
     stat = {}
     # selection statistics card
