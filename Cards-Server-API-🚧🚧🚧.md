@@ -125,7 +125,7 @@ def selection_statistics_view(request, start, end, \
     # selection statistics card
     sstat = {}
     # count the distinct buildings as of the start time
-    bl = ob.filter(tags__contains=['building'])
+    bl = ob.filter(tags__values__contains=['building'])
         sstat['Buildings_start'] = bl.filter( \
         Q(timestamp__lte=start) \
         ).values("feature_type","feature_id" \
