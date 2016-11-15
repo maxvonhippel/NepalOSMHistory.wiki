@@ -27,6 +27,9 @@ from django.contrib.gis.geos import Point
 from osmhistorynepal.models import Member, Feature # your appname.models, and your model names, here
 from django.db.models import Count
 from django.contrib.gis.geos import Polygon
+from statistics import mode
+from datetime import datetime
+from collections import ChainMap
 ````
 
 The Cards auto-update based on two JSON objects.  The JSON objects look like this:
