@@ -27,9 +27,8 @@ from django.contrib.gis.geos import Point
 from osmhistorynepal.models import Member, Feature # your appname.models, and your model names, here
 from django.db.models import Count
 from django.contrib.gis.geos import Polygon
-from statistics import mode
 from datetime import datetime
-from collections import ChainMap
+from django.db import connection
 ````
 
 The Cards auto-update based on two JSON objects.  The JSON objects look like this:
@@ -109,7 +108,6 @@ print(blarg.content)
 We need to generate this second JSON object given an arbitrary time range (`YYYY-MM-DDTHH:MM:SS+%ZZ`), bounding box (`min_lon, min_lat, max_lon, max_lat`), and (optionally) search query (`search=user:username`).  We can create this with Django:
 
 ````PYTHON
-# define the response obj
 # define the response obj
 def selection_statistics_view(request, start, end, \
     mn_x, mn_y, mx_x, mx_y, \
@@ -197,10 +195,12 @@ strids = ndtmp.extra({'feature_id_str':"CAST( \
         # Nodes
         stat['Nodes'][pres[index]] = nar[index]
         stat['Nodes'][pres[index]]['Most Frequently Edited POI'] = \
-        	mode(ChainMap(*ob.filter(Q(user=nar[index][0][1]) & \
+        	ob.filter(Q(user=nar[index][0][1]) & \
             Q(timestamp__range=[start,end]) & \
-            Q(feature_type='node') \
-            ).values_list('tags', flat = True)).values())
+            Q(feature_type='node')).raw('''SELECT k, v, count(*) \
+            	as count FROM ( SELECT skeys(tags) AS k, svals(tags) \
+            	as v, user, timestamp FROM populate_feature) AS t \
+            	WHERE k='amenity' GROUP BY k, v ORDER BY count DESC LIMIT 1''')
         # http://stackoverflow.com/questions/12522966/django-orm-hstore-counting-unique-values-of-a-key
        	if user == stat['Nodes'][pres[index]]['OSM Username']:
             stat['Nodes'][pres[index]]['highlighted'] = True
@@ -208,37 +208,43 @@ strids = ndtmp.extra({'feature_id_str':"CAST( \
         # Ways
         stat['Ways'][pres[index]] = war[index]
         stat['Ways'][pres[index]]['Most Frequently Edited POI'] = \
-        	mode(ChainMap(*ob.filter(Q(user=nar[index][0][1]) & \
+        	ob.filter(Q(user=nar[index][0][1]) & \
             Q(timestamp__range=[start,end]) & \
-            Q(feature_type='way') \
-            ).values_list('tags', flat = True)).values())
+            Q(feature_type='way')).raw('''SELECT k, v, count(*) \
+            	as count FROM ( SELECT skeys(tags) AS k, svals(tags) \
+            	as v, user, timestamp FROM populate_feature) AS t \
+            	WHERE k='amenity' GROUP BY k, v ORDER BY count DESC LIMIT 1''')
         if user == stat['Ways'][pres[index]]['OSM Username']:
             stat['Ways'][pres[index]]['highlighted'] = True
             foundways = True
     # user search nodes
-    if user !== None and not foundnodes:
+    if user != None and not foundnodes:
         stat['Nodes']['user']['OSM Username'] = user
         stat['Nodes']['user']['rank'] = ob.values('user').filter( \
             Q(timestamp__range=[start,end]) & Q(feature_type='node') \
             ).annotate('Nodes'=Count('user')).order_by('Nodes')[user]
         stat['Nodes']['user']['highlighted'] = True
         stat['Nodes']['user']['Most Frequently edited POI'] = \
-            mode(ChainMap(*ob.filter(Q(user=user) & \
+        	ob.filter(Q(user=user) & \
             Q(timestamp__range=[start,end]) & \
-            Q(feature_type='node') \
-            ).values_list('tags', flat = True)).values())
+            Q(feature_type='node')).raw('''SELECT k, v, count(*) \
+            	as count FROM ( SELECT skeys(tags) AS k, svals(tags) \
+            	as v, user, timestamp FROM populate_feature) AS t \
+            	WHERE k='amenity' GROUP BY k, v ORDER BY count DESC LIMIT 1''')
     # user search ways
-    if user !== None and not foundways:
+    if user != None and not foundways:
         stat['Ways']['user']['OSM Username'] = user
         stat['Ways']['user']['rank'] = ob.values('user').filter( \
             Q(timestamp__range=[start,end]) & Q(feature_type='way') \
             ).annotate('Ways'=Count('user')).order_by('Ways')[user]
         stat['Ways']['user']['highlighted'] = True
         stat['Ways']['user']['Most Frequently edited POI'] = \
-            mode(ChainMap(*ob.filter(Q(user=user) & \
+            ob.filter(Q(user=user) & \
             Q(timestamp__range=[start,end]) & \
-            Q(feature_type='way') \
-            ).values_list('tags', flat = True)).values())
+            Q(feature_type='way')).raw('''SELECT k, v, count(*) \
+            	as count FROM ( SELECT skeys(tags) AS k, svals(tags) \
+            	as v, user, timestamp FROM populate_feature) AS t \
+            	WHERE k='amenity' GROUP BY k, v ORDER BY count DESC LIMIT 1''')
     # wrap it up in a json format
     return JsonResponse(stat)
 ````
