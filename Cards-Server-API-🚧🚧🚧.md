@@ -114,12 +114,17 @@ def selection_statistics_view(request, start, end, \
     box = Polygon.from_bbox((mn_x, mn_y, mx_x, mx_y))
     # get all the objects
     ndtmp = Feature.geoobjects.filter(Q(point__contained=box) & Q(feature_type='node'))
-    sids = [str(i) for i in list(ndtmp.values('feature_id'))]
-    # now make a query set that contains all rels and ways with at least one member with an id in sids
-    okmems = Member.objects.filter(ref__in=sids)
+    # get the unique ids from ndtmp as strings
+strids = ndtmp.extra({'feature_id_str':"CAST( \
+    feature_id AS VARCHAR)"}).order_by( \
+    '-feature_id_str').values_list('feature_id_str',flat=True).distinct()
+    # find all members whose ref values can be found in stride
+    okmems = Member.objects.filter(ref__in=strids)
+    # find all features containing one or more members in the accepted members list
     relsways = Feature.geoobjects.filter(members__in=okmems)
-    # now combine with nodes
+    # combine that with my existing list of allowed member-less features
     op = relsways | ndtmp
+    # for more, see: http://stackoverflow.com/questions/40585055/querying-objects-using-attribute-of-member-of-many-to-many/40602515#40602515
     # make our json obj
     stat = {}
     # selection statistics card
