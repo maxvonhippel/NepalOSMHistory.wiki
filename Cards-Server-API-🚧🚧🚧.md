@@ -110,6 +110,7 @@ We need to generate this second JSON object given an arbitrary time range (`YYYY
 
 ````PYTHON
 # define the response obj
+# define the response obj
 def selection_statistics_view(request, start, end, \
     mn_x, mn_y, mx_x, mx_y, \
     user):
@@ -191,28 +192,26 @@ strids = ndtmp.extra({'feature_id_str':"CAST( \
     # put them in our stat object and find most freq. edited POI
     foundnodes = False
     foundways = False
+    pres = [ "first", "second", "third" ]
     for index in range(len(pres)):
         # Nodes
         stat['Nodes'][pres[index]] = nar[index]
-        stat['Nodes'][pres[index]]['Most Frequently edited POI'] = \
-            ob.filter(Q(user=pres[index]['OSM Username']) & \
+        stat['Nodes'][pres[index]]['Most Frequently Edited POI'] = \
+        	mode(ChainMap(*ob.filter(Q(user=nar[index][0][1]) & \
             Q(timestamp__range=[start,end]) & \
             Q(feature_type='node') \
-            ).extra(select=dict( \
-            key = "content__Feature.tags -> 'value'") \
-            ).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
-        if user == stat['Nodes'][pres[index]]['OSM Username']:
+            ).values_list('tags', flat = True)).values())
+        # http://stackoverflow.com/questions/12522966/django-orm-hstore-counting-unique-values-of-a-key
+       	if user == stat['Nodes'][pres[index]]['OSM Username']:
             stat['Nodes'][pres[index]]['highlighted'] = True
             foundnodes = True
         # Ways
         stat['Ways'][pres[index]] = war[index]
-        stat['Ways'][pres[index]]['Most Frequently edited POI'] = \
-            ob.filter(Q(user=pres[index]['OSM Username']) & \
+        stat['Ways'][pres[index]]['Most Frequently Edited POI'] = \
+        	mode(ChainMap(*ob.filter(Q(user=nar[index][0][1]) & \
             Q(timestamp__range=[start,end]) & \
             Q(feature_type='way') \
-            ).extra(select=dict( \
-            key = "content__Feature.tags -> 'value") \
-            ).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+            ).values_list('tags', flat = True)).values())
         if user == stat['Ways'][pres[index]]['OSM Username']:
             stat['Ways'][pres[index]]['highlighted'] = True
             foundways = True
@@ -224,10 +223,10 @@ strids = ndtmp.extra({'feature_id_str':"CAST( \
             ).annotate('Nodes'=Count('user')).order_by('Nodes')[user]
         stat['Nodes']['user']['highlighted'] = True
         stat['Nodes']['user']['Most Frequently edited POI'] = \
-            ob.filter(Q(user=user) & Q(timestamp__range=[start,end]) & \
-            Q(feature_type='node') ).extra(select=dict( \
-            key = "content__Feature.tags -> 'value'") \
-            ).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+            mode(ChainMap(*ob.filter(Q(user=user) & \
+            Q(timestamp__range=[start,end]) & \
+            Q(feature_type='node') \
+            ).values_list('tags', flat = True)).values())
     # user search ways
     if user !== None and not foundways:
         stat['Ways']['user']['OSM Username'] = user
@@ -236,10 +235,10 @@ strids = ndtmp.extra({'feature_id_str':"CAST( \
             ).annotate('Ways'=Count('user')).order_by('Ways')[user]
         stat['Ways']['user']['highlighted'] = True
         stat['Ways']['user']['Most Frequently edited POI'] = \
-            ob.filter(Q(user=user) & Q(timestamp__range=[start,end]) & \
-            Q(feature_type='way') ).extra(select=dict( \
-            key = "content__Feature.tags -> 'value'") \
-            ).values('value').annotate('c'=Count('value')).order_by('c')[:1]['c']
+            mode(ChainMap(*ob.filter(Q(user=user) & \
+            Q(timestamp__range=[start,end]) & \
+            Q(feature_type='way') \
+            ).values_list('tags', flat = True)).values())
     # wrap it up in a json format
     return JsonResponse(stat)
 ````
