@@ -1,2 +1,35 @@
 Note: these instructions presume you have finished the server setup as explained [here](https://github.com/maxvonhippel/OSMHistoryServer/wiki/Basic-Setup-Tutorial).
 
+##Install the Client
+
+1.  Navigate to the root directory of your droplet or whatever machine you set up the server on.
+
+````BASH
+adduser sammy
+usermod -aG sudo sammy
+sudo apt-get update
+sudo apt-get install apache2
+# for the next step, replace server_domain_or_IP with your actual server name or global ip
+sudo echo "ServerName server_domain_or_IP" >> /etc/apache2/apache2.conf
+sudo apache2ctl configtest
+sudo systemctl restart apache2
+sudo ufw allow in "Apache Full"
+sudo apt-get install php libapache2-mod-php php-mcrypt
+sudo nano /etc/apache2/mods-enabled/dir.conf
+# move index.php to be right after DirectoryIndex, so it's
+# DirectoryIndex index.php index.html .. etc
+# Ctrl-X, Y, ENTER
+sudo systemctl restart apache2
+# make sure it's all cool
+sudo systemctl status apache2
+# install our project
+git clone https://github.com/maxvonhippel/NepalOSMHistory.git
+# where should we put our project?
+cat /etc/apache2/sites-enabled/000-default.conf
+# look for the DocumentRoot /var/www/html type entry
+# make a symbolic link
+ln -s NepalOSMHistory /var/www/NepalOSMHistory (or whatever the correct url is)
+# test it
+````
+
+You can find more in the DigitalOcean tutorial [here](https://www.digitalocean.com/community/tutorials/how-to-install-linux-apache-mysql-php-lamp-stack-on-ubuntu-16-04).
