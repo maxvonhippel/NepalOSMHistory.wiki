@@ -24,13 +24,12 @@ sudo systemctl restart apache2
 # make sure it's all cool
 sudo systemctl status apache2
 # just type q to exit the status message
-# install our project
-git clone https://github.com/maxvonhippel/NepalOSMHistory.git
 # where should we put our project?
 cat /etc/apache2/sites-enabled/000-default.conf
 # look for the DocumentRoot /var/www/html type entry
-# make a symbolic link
-ln -s NepalOSMHistory /var/www/NepalOSMHistory (or whatever the correct url is)
+cd /var/www/html/
+# install our project
+git clone https://github.com/maxvonhippel/NepalOSMHistory.git
 # test it
 ````
 
