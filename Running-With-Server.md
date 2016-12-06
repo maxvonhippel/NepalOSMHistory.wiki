@@ -30,8 +30,8 @@ cat /etc/apache2/sites-enabled/000-default.conf
 cd /var/www/html/
 # install our project
 git clone https://github.com/maxvonhippel/NepalOSMHistory.git
-sudo systemctl restart apache2
 git submodule update --init --recursive
+sudo systemctl restart apache2
 ````
 
 You can find more in the DigitalOcean tutorial [here](https://www.digitalocean.com/community/tutorials/how-to-install-linux-apache-mysql-php-lamp-stack-on-ubuntu-16-04).  Now let's make sure it works.  Navigate to:
