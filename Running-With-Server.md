@@ -32,6 +32,10 @@ cd /var/www/html/
 git clone https://github.com/maxvonhippel/NepalOSMHistory.git
 git submodule update --init --recursive
 sudo systemctl restart apache2
+cd
+cd OSMHistoryServer
+source venv/bin/activate
+sudo -E gunicorn geodjango.wsgi:application --workers 3 --timeout 300 --log-level=debug -b 0.0.0.0:8080
 ````
 
 You can find more in the DigitalOcean tutorial [here](https://www.digitalocean.com/community/tutorials/how-to-install-linux-apache-mysql-php-lamp-stack-on-ubuntu-16-04).  Now let's make sure it works.  Navigate to:
