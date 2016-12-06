@@ -5,8 +5,6 @@ Note: these instructions presume you have finished the server setup as explained
 1.  Navigate to the root directory of your droplet or whatever machine you set up the server on.
 
 ````BASH
-adduser sammy
-usermod -aG sudo sammy
 sudo apt-get update
 sudo apt-get install apache2
 # for the next step, replace server_domain_or_IP with your actual server name or global ip
