@@ -6,6 +6,9 @@ Navigate to the root directory of your droplet or whatever machine you set up th
 
 ````BASH
 sudo apt-get update
+sudo cp -r /var/lib/mysql/ /usr/lib/mysql
+rm -r /var/lib/mysql/
+sudo ln -s /usr/lib/mysql /var/lib/mysql
 sudo apt-get install apache2
 # for the next step, replace server_domain_or_IP with your actual server name or global ip
 sudo echo "ServerName server_domain_or_IP" >> /etc/apache2/apache2.conf
