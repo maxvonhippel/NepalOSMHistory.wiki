@@ -23,6 +23,7 @@ sudo nano /etc/apache2/mods-enabled/dir.conf
 sudo systemctl restart apache2
 # make sure it's all cool
 sudo systemctl status apache2
+# just type q to exit the status message
 # install our project
 git clone https://github.com/maxvonhippel/NepalOSMHistory.git
 # where should we put our project?
