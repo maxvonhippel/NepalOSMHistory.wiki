@@ -2,7 +2,7 @@ Note: these instructions presume you have finished the server setup as explained
 
 ##Install the Client
 
-1.  Navigate to the root directory of your droplet or whatever machine you set up the server on.
+Navigate to the root directory of your droplet or whatever machine you set up the server on.
 
 ````BASH
 sudo apt-get update
