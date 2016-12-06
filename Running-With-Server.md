@@ -35,6 +35,7 @@ sudo systemctl restart apache2
 cd
 cd OSMHistoryServer
 source venv/bin/activate
+./dailyfiles.sh
 sudo -E gunicorn geodjango.wsgi:application --workers 3 --timeout 300 --log-level=debug -b 0.0.0.0:8080
 ````
 
