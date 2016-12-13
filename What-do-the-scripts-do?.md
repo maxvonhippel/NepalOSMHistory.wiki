@@ -2,31 +2,31 @@
 
 This script makes the map only show stuff inside Nepal.
 
-###cards.js
+###[cards.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/cards.js)
 
 This script updates all the cards in the UI based off of json objects and logs errors to the console.
 
-###dygraph-combined.js
+###[dygraph-combined.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/dygraph-combined.js)
 
 This is the script that makes dygraphs work.
 
-###fillmap.js
+###[fillmap.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/fillmap.js)
 
 This is the script that empties and fills the map.  Filtering and requesting data happens elsewhere.
 
-###getdata.js
+###[getdata.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/getdata.js)
 
 This is the script that executes all of the requests to the server for data.  Except for the csv for the dygraph, which just works magically and we don't question.
 
-###global-debug.js
+###[global-debug.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/global-debug.js)
 
 This is literally just a single boolean which I use when I want to try out a new feature without bothering to make an entire git branch and without endangering the existing code.
 
-###All the jQuery scripts.
+###[All](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/jquery-3.1.1.min.js) [the](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/jquery-ui.min.js) [jQuery](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/jquery.ajax-cross-origin.min.js) [scripts](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/jquery.csv.min.js).
 
-Pretty self-explanatory.
+Pretty self-explanatory.  Actually not sure that I'm even using them all, I should probably clean that up at some point.
 
-###jsonclustermap.js
+###[jsonclustermap.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/jsonclustermap.js)
 
 This script handles the following:
 
@@ -40,11 +40,7 @@ This script handles the following:
 8. Tell *getdata* to get data
 9. Handle matches in the user search
 
-###leaflet-google.js & leaflet.js
-
-We need these for leaflet.js to work.  Which is our map library.
-
-###mapcontrolchart.js
+###[mapcontrolchart.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/mapcontrolchart.js)
 
 This script handles the following:
 
@@ -54,15 +50,15 @@ This script handles the following:
 4. Set up the dygraph callbacks (click, zoom, etc.)
 5. Wait until the web page has loaded to execute steps 1 - 4, plus triggering data requests in **getdata** for the **cards**
 
-###papaparse.min.js
+###[papaparse.min.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/papaparse.min.js)
 
 This is the Papa Parse library, which we use to read CSV and JSON.
 
-###PruneCluster.js.map
+###[PruneCluster.js.map](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/PruneCluster.js.map)
 
 This is part of the Prune Cluster library, which we use for clustering on the map.
 
-###updateui.js
+###[updateui.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/updateui.js)
 
 This script handles the following:
 
