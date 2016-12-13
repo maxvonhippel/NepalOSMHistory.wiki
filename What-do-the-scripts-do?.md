@@ -1,4 +1,4 @@
-###BoundaryCanvas.js
+###[BoundaryCanvas.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/BoundaryCanvas.js)
 
 This script makes the map only show stuff inside Nepal.
 
