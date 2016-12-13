@@ -100,3 +100,91 @@ leafletView.ProcessView();
 29922899,83.982666182353,28.2130106294118,"{[Eratosthenes:2007-06-03],[MichaelCollinson:2008-11-05],[MichaelCollinson:2009-01-06],[MichaelCollinson:2009-01-06],""[Sven L:2009-10-27]"",[jot:2010-09-11],""[OSMF Redaction Account:2012-07-20]"",[CRCulver:2012-12-29],[prabhasp:2013-08-04],[Aleks-Berlin:2014-01-25],[三二一:2014-02-22],[Kanchanbdr:2014-09-10],[AndrewBuck:2015-04-26],[PlaneMad:2015-05-05],""[Navaladi Arichunan:2015-10-29]"",[etajin:2015-11-22],[Alisha12:2016-08-24]}"
 # etc ...
 `````
+
+Then you can unpack the data in your [csv parsing](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/fillmap.js).
+
+````Javascript
+// executed on each line c of the csv data
+var marker = new PruneCluster.Marker(c[2], c[1]);
+marker.data.id = c[0];
+// number of individual versions
+w = 0;
+// array of versions
+var versions = [];
+marker.data.versions = [];
+// then iterate over the csv within
+c[3].toString().replace(/["'{}]/g, "").replace(/([^:,]+):([^,]*)/g, function(noStep3, name, stamp) {
+    // console.log("edit: ", name, " and stamp: ", stamp);
+    a += 1;	// keep track of number of versions total parsed
+    w += 1;
+    if (a % hundredth == 0) {
+        console.log("incrementing the progress bar");
+	move(); // I have a move function that increments a progress bar
+    }
+    versions.push([Object.freeze(name.toString()), Object.freeze(new Date(stamp.toString()))]);
+});
+// do we have a legit node to add now?
+if (w > 0) {
+    marker.weight = w; // number of items in the cluster
+    marker.data.versions = versions; // hold all versions in data as array
+    mks += 1; // keep track of total node ids parsed
+
+    markers.push(marker);	// add to array used for filtering
+    //console.log("adding marker to leaflet view");
+    leafletView.RegisterMarker(marker); // add to map (not yet rendered)
+}
+````
+
+###Want to parse JSON and CSV?
+
+Check out [getdata.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/getdata.js) and use [Papa Parse](http://papaparse.com/).
+
+###Papa Parse says it parses everything when streaming but it outputs blank lines.
+
+try:
+````Javascript
+download: true,
+````
+
+###How can I show and hide the range selector on a Dygraph?
+
+Let's first make it without the range selector.
+
+````Javascript
+dchart = new Dygraph(
+        document.getElementById(div),
+        file,
+        {
+
+            axisLineColor:'#09b0a5',
+            colors:['#15A6B7','#FF7C33'],
+            labelsDiv:"dy_legend",
+            labelsSeparateLines: true,
+            labelsKMG2: true,
+			showRoller: false,
+            customBars: false,
+            legend: 'always',
+            labelsDivStyles: { 'textAlign': 'right' },
+            showRangeSelector: false,
+            axisLabelFontSize: 11,
+            callbacks ...
+        }
+);
+````
+
+Now, whenever you want, add or remove the range selector like so:
+
+````
+var addit = true; // or false if you want to remove it
+// kill rangeselector object (this is not hcleared by dygraph)
+delete dchart.rangeSelector_;
+// update
+dchart.updateOptions({ showRangeSelector: addit });
+// resize so redraw is forced
+var cur_width = $("#chart").width();
+var cur_height = $("#chart").height();
+dchart.resize(10, 10);
+dchart.resize(cur_width, cur_height);
+````
+
+To see more, check out [mapcontrolchart.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/mapcontrolchart.js).
