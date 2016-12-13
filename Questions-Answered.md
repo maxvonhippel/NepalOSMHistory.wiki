@@ -174,7 +174,7 @@ dchart = new Dygraph(
 
 Now, whenever you want, add or remove the range selector like so:
 
-````
+````Javascript
 var addit = true; // or false if you want to remove it
 // kill rangeselector object (this is not hcleared by dygraph)
 delete dchart.rangeSelector_;
