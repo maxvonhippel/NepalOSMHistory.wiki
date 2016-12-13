@@ -1,5 +1,35 @@
 Building this project required answering a huge amount of questions.  Here is a list of questions, and instructions for where in the code to find the answers.
 
+###[Error] XMLHttpRequest cannot load http://139.59.37.112:8080/jsonselection/1970-1-1,2016-12-13/81.38671875000001/26.07652055985697/89.85717773437501/31.071755902820133//. Origin http://139.59.37.112 is not allowed by Access-Control-Allow-Origin.
+
+This is a **LIE**.  What's actually happening has nothing to do with CORS - it's just that the server is down.  
+
+````BASH
+# navigate to your server
+ssh root@some server ip
+# go into your OSMHistoryServer directory
+cd OSMHistoryServer
+# start up the virtualenv
+source venv/bin/activate
+# kill anything currently running on 8080
+fuser -n tcp -k 8080
+# make sure your code is up to date
+git pull
+# navigate to your website
+# this could be somewhere else, like /var/www/html/NepalOSMHistory
+# wherever you put it on your Apache server
+cd /var/www/html/dev 
+# make sure it is up to date
+git pull
+# go back to the server repo
+cd
+cd OSMHistoryServer
+# restart apache
+sudo systemctl restart apache2
+# restart the gunicorn server serving django
+sudo -E gunicorn geodjango.wsgi:application --workers 3 --timeout 300 --log-level=debug -b 0.0.0.0:8080
+````
+
 ###My libraries aren't working, or my data isn't loading into my chart/map/etc
 
 More often than not these sorts of problems arose from an incorrect ordering of imports.  For example, you have to import jQuery before importing any scripts which use jQuery.  To see a well-ordered list of imports, check out [index.php](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/index.php).
