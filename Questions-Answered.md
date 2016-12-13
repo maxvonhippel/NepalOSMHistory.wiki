@@ -188,3 +188,65 @@ dchart.resize(cur_width, cur_height);
 ````
 
 To see more, check out [mapcontrolchart.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/mapcontrolchart.js).
+
+###How can I filter a Leaflet map?
+
+Let me one up your question: let's filter it and calculate the leaderboards!
+
+First of all, whenever you add a marker to the layer, add it to an array called markers as well.
+
+````Javascript
+var markers = [];
+markers.push(some_marker);
+````
+
+Then we can iterate over that array.
+````Javascript
+// get current zoom bounds
+var zoom = map.getBounds();
+var hash = {};
+var num = 0;
+markers.forEach(function(m) {
+    ++num;
+    var wei = 0;
+    var pos = m.position;
+    var veruser = m.data.versions[0][0];
+    var cver = 0;
+    var isuser = (gUsername == "" || !gUsername) ? true : false;
+    while (true) {
+        try {
+	    if (veruser == gUsername)
+	        isuser = true;
+	    verdate = m.data.versions[cver][1];
+	    var inzoom = (zoom._southWest.lat <= m.position.lat && zoom._southWest.lng <= m.position.lng && zoom._northEast.lat >= m.position.lat && zoom._northEast.lng >= m.position.lng);
+	    if (verdate.getDate() >= start.getDate() && verdate.getDate() <= end.getDate() && inzoom) {
+	        ++wei;
+		if (veruser in hash)
+		    hash[veruser] += 1;
+		else hash[veruser] = 1;
+	    }
+	    veruser = m.data.versions[++cver][0];
+	} catch (err) { break; }
+    }
+    m.weight = wei;
+    m.filtered = (m.weight == 0 || !isuser);
+});
+// process changes
+leafletView.ProcessView();
+// leaderboards calculation
+var keys = [];
+for (var key in hash)  {
+    keys.push(key);
+}
+var r = keys.sort(function(a,b){ return hash[a] - hash[b]} );
+var ret = new Array(5); // or instead of 5, however many you want to count in the leaderboards
+for (var q = 0; q < 5 && q < r.length; q++) {
+    ret[r[q]] = this.hash[r[q]];
+}
+var place = 0;
+// then process your variables (ret, start, end) 
+// where ret is the array of leaderboards, and start and end are the time range
+// passed to the function to filter by
+````
+
+You can see more [here](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/updateui.js). 
