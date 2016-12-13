@@ -4,7 +4,7 @@ Building this project required answering a huge amount of questions.  Here is a 
 
 More often than not these sorts of problems arose from an incorrect ordering of imports.  For example, you have to import jQuery before importing any scripts which use jQuery.  To see a well-ordered list of imports, check out [index.php](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/index.php).
 
-````HTML
+````PHP
 <!---- papa parse --->
 <script src="js/papaparse.min.js"></script>
 <!---- dygraphs --->
