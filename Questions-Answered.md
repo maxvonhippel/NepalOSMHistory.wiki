@@ -80,9 +80,9 @@ function updateNepalStatistics(cStats) {
 
 This is a difficult question, and I don't know that I've found the perfect answer, but I think that lieu of a tile server I have the best answer currently available.  Here's a summary:
 
-1. If your internet connection is slow, and if you have decent amounts of RAM to work with, it may work better to enable GZIP on your Apache server and then download the GZIP'd file to the client with AJAX JQUERY and parse it once it's downloaded.  If your connection is not terrible, I think streaming (which is supported by Papa Parse) is probably the best.
+1) If your internet connection is slow, and if you have decent amounts of RAM to work with, it may work better to enable GZIP on your Apache server and then download the GZIP'd file to the client with AJAX JQUERY and parse it once it's downloaded.  If your connection is not terrible, I think streaming (which is supported by Papa Parse) is probably the best.
 
-2. It's best to put all the markers onto the Leaflet layer *first*, and then *second* put the layer on the map.
+2) It's best to put all the markers onto the Leaflet layer *first*, and then *second* put the layer on the map.
 
 ````Javascript
 // on complete
@@ -91,7 +91,7 @@ if (map.hasLayer(leafletView) == false)
 leafletView.ProcessView();
 ````
 
-3. If you have multiple points with the same lat and lon you can put them into one line with a custom JSON spec, like I do.
+3) If you have multiple points with the same lat and lon you can put them into one line with a custom JSON spec, like I do.
 
 ````JSON
 # first item
