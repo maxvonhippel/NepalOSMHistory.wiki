@@ -1,6 +1,6 @@
 Building this project required answering a huge amount of questions.  Here is a list of questions, and instructions for where in the code to find the answers.
 
-### XMLHttpRequest cannot load http://139.59.37.112:8080/jsonselection/1970-1-1,2016-12-13/81.38671875000001/26.07652055985697/89.85717773437501/31.071755902820133//. Origin http://139.59.37.112 is not allowed by Access-Control-Allow-Origin.
+### XMLHttpRequest cannot load ... Origin ... is not allowed by Access-Control-Allow-Origin.
 
 This is a **LIE**.  What's actually happening has nothing to do with CORS - it's just that the server is down.  
 
@@ -30,7 +30,7 @@ sudo systemctl restart apache2
 sudo -E gunicorn geodjango.wsgi:application --workers 3 --timeout 300 --log-level=debug -b 0.0.0.0:8080
 ````
 
-###My libraries aren't working, or my data isn't loading into my chart/map/etc
+### My libraries aren't working, or my data isn't loading into my chart/map/etc
 
 More often than not these sorts of problems arose from an incorrect ordering of imports.  For example, you have to import jQuery before importing any scripts which use jQuery.  To see a well-ordered list of imports, check out [index.php](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/index.php).
 
@@ -52,7 +52,7 @@ More often than not these sorts of problems arose from an incorrect ordering of 
 <script type="text/javascript" src="js/getdata.js"></script>
 ````
 
-###My UI isn't refreshing
+### My UI isn't refreshing
 
 This could happen for any number of reasons.  One possibility is threading.  For example, are your [AJAX calls](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/getdata.js) asynchronous?  
 
@@ -106,7 +106,7 @@ function updateNepalStatistics(cStats) {
 }
 ````
 
-###How do I parse huge amounts of data onto a Leaflet.js map?
+### How do I parse huge amounts of data onto a Leaflet.js map?
 
 This is a difficult question, and I don't know that I've found the perfect answer, but I think that lieu of a tile server I have the best answer currently available.  Here's a summary:
 
@@ -165,18 +165,18 @@ if (w > 0) {
 }
 ````
 
-###Want to parse JSON and CSV?
+### Want to parse JSON and CSV?
 
 Check out [getdata.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/getdata.js) and use [Papa Parse](http://papaparse.com/).
 
-###Papa Parse says it parses everything when streaming but it outputs blank lines.
+### Papa Parse says it parses everything when streaming but it outputs blank lines.
 
 try:
 ````Javascript
 download: true,
 ````
 
-###How can I show and hide the range selector on a Dygraph?
+### How can I show and hide the range selector on a Dygraph?
 
 Let's first make it without the range selector.
 
@@ -219,7 +219,7 @@ dchart.resize(cur_width, cur_height);
 
 To see more, check out [mapcontrolchart.js](https://github.com/maxvonhippel/NepalOSMHistory/blob/master/js/mapcontrolchart.js).
 
-###How can I filter a Leaflet map?
+### How can I filter a Leaflet map?
 
 Let me one up your question: let's filter it and calculate the leaderboards!
 
