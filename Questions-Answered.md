@@ -1,6 +1,6 @@
 Building this project required answering a huge amount of questions.  Here is a list of questions, and instructions for where in the code to find the answers.
 
-###`[Error] XMLHttpRequest cannot load http://139.59.37.112:8080/jsonselection/1970-1-1,2016-12-13/81.38671875000001/26.07652055985697/89.85717773437501/31.071755902820133//. Origin http://139.59.37.112 is not allowed by Access-Control-Allow-Origin.`
+###[Error] XMLHttpRequest cannot load http://139.59.37.112:8080/jsonselection/1970-1-1,2016-12-13/81.38671875000001/26.07652055985697/89.85717773437501/31.071755902820133//. Origin http://139.59.37.112 is not allowed by Access-Control-Allow-Origin.
 
 This is a **LIE**.  What's actually happening has nothing to do with CORS - it's just that the server is down.  
 
